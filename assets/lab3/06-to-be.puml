@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam activityBackgroundColor #F3F7FC
+skinparam activityBorderColor #4B6383
+skinparam ArrowColor #314B6C
+
+start
+:Заметить ситуацию у машины;
+:Войти в приложение и ввести\nполный госномер;
+while (Формат корректен?) is (нет)
+  :Уточнить номер с регионом;
+endwhile (да)
+:Найти привязку по\nнормализованному номеру;
+if (Найдена чужая привязка?) then (да)
+  #DDEFE5:Открыть личный диалог\nпо найденной привязке;
+  if (Отправка разрешена?) then (да)
+    #DDEFE5:Отправить текст в чат\nбез обмена контактами;
+    :Прочитать ответ в том же чате,\nкогда собеседник ответит;
+    stop
+  else (нет)
+    :Показать, что отправка недоступна;
+    stop
+  endif
+else (нет)
+  :Показать отсутствие совпадений;
+  stop
+endif
+@enduml

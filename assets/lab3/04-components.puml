@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam componentStyle uml2
+skinparam componentBackgroundColor #EAF2FE
+skinparam componentBorderColor #4B6383
+skinparam ArrowColor #314B6C
+
+component "Мобильный клиент\nExpo / React Native" as Mobile
+package "NestJS API" {
+  component "Сессия и проверка\nдоступа" as Auth
+  component "Автомобили" as Vehicles
+  component "Личные чаты" as Chats
+  component "Карта и голоса АЗС" as Stations
+}
+component "Импорт АЗС\nBullMQ / Osmium" as Import
+database "PostgreSQL / PostGIS" as DB
+database "Redis" as Redis
+cloud "MapTiler\nПодложка карты" as Tiles
+cloud "Geofabrik\nРегиональные данные OSM" as OSM
+
+Mobile --> Auth : REST · сессия
+Mobile --> Vehicles : REST · привязка / поиск
+Mobile --> Chats : REST / Socket.IO
+Mobile --> Stations : REST · карта / топливо
+Mobile --> Tiles : HTTPS · тайлы
+Vehicles ..> Auth : сессия
+Chats ..> Auth : сессия
+Stations ..> Auth : сессия
+Auth --> DB : сессии
+Vehicles --> DB : привязки
+Chats --> DB : диалоги и история
+Stations --> DB : станции и голоса
+Stations --> Redis : лимиты
+Import --> Redis : очередь импорта
+Import --> OSM : выгрузка PBF
+Import --> DB : публикация каталога
+@enduml

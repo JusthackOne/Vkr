@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam sequenceParticipantBackgroundColor #EAF2FE
+skinparam sequenceParticipantBorderColor #4B6383
+skinparam sequenceLifeLineBorderColor #8AA1BC
+skinparam sequenceGroupBorderColor #8195B0
+skinparam ArrowColor #314B6C
+hide footbox
+
+participant "Клиент A" as A
+participant "NestJS API\nVehicles / Chats" as API
+database PostgreSQL as DB
+participant "Клиент Б" as B
+
+group Предварительная привязка
+  B -> API : REST · госномер и номер СТС
+  API -> API : Проверить сессию и формат
+  API -> DB : Создать привязку к аккаунту Б
+  DB --> API : Привязка сохранена
+  API --> B : Привязка создана
+end
+
+A -> API : REST · поиск по полному номеру
+API -> API : Сессия, нормализация и формат
+API -> DB : Найти чужую привязку
+DB --> API : Привязка или пустой результат
+alt Номер найден
+  API --> A : ID автомобиля и публичный профиль
+  A -> API : REST · открыть чат по ID машины
+  API -> DB : Определить пару по владельцу\nи создать или переоткрыть чат
+  DB --> API : ID чата
+  API --> A : ID чата
+  A -> API : REST · запрос истории
+  API -> DB : Прочитать историю участника
+  DB --> API : Страница сообщений
+  API --> A : Страница сообщений
+  A -> API : Socket.IO · message:send\nс clientMessageId
+  API -> API : Проверить сессию и участие
+  API -> DB : Проверить блокировки и сохранить\nс учётом ключа повтора
+  DB --> API : Сохранённое сообщение после commit
+  API ->> B : message:new, если онлайн
+  API --> A : Подтверждение отправки
+  opt Переподключение клиента Б
+    B -> API : REST · запрос пропущенных сообщений
+    API -> DB : Прочитать сообщения после курсора
+    DB --> API : Страница сообщений
+    API --> B : Пропущенные сообщения
+  end
+else Номер корректен, привязки нет
+  API --> A : Пустой результат
+end
+@enduml

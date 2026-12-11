@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam sequenceParticipantBackgroundColor #EAF2FE
+skinparam sequenceParticipantBorderColor #4B6383
+skinparam sequenceLifeLineBorderColor #8AA1BC
+skinparam sequenceGroupBorderColor #8195B0
+skinparam ArrowColor #314B6C
+hide footbox
+
+participant "Мобильный клиент" as App
+participant "NestJS API\nGasStations" as API
+database "PostgreSQL / PostGIS" as DB
+
+App -> API : REST · область карты или координаты
+API -> API : Проверить сессию и параметры
+API -> DB : Активные станции по области / расстоянию
+DB --> API : Станции и данные для сводки
+API --> App : До 2 000 маркеров с признаком усечения\nили до 50 станций с курсором
+App -> API : REST · карточка выбранной АЗС
+API -> DB : Станция и голоса за последние 180 мин
+DB --> API : Счётчики по видам топлива
+API -> API : Определить статус по большинству\nПри равенстве — «Нет данных»
+API --> App : Статусы и число голосов
+opt Пользователь отмечает наличие топлива
+  App -> API : REST · вид топлива и наличие
+  API -> API : Проверить сессию, Origin и лимит
+  API -> DB : Проверить станцию и атомарно\nобновить голос при истечении окна
+  alt У этого пользователя есть свежий голос по этому виду
+    DB --> API : Голос остался без изменений
+    API --> App : 409 · повтор пока недоступен
+  else Первая отметка или предыдущая вышла из окна
+    DB --> API : Статус и серверное время сохранены
+    API -> DB : Перечитать сводку по станции
+    DB --> API : Обновлённые счётчики за 180 мин
+    API --> App : Карточка с пересчитанными статусами
+  end
+end
+@enduml

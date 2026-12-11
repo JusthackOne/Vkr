@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam activityBackgroundColor #F3F7FC
+skinparam activityBorderColor #4B6383
+skinparam ArrowColor #314B6C
+
+start
+:Заметить ситуацию у машины;
+:Проверить, есть ли контакт\nна видном месте;
+if (Контакт найден?) then (да)
+  :Позвонить или написать\nпо оставленному контакту;
+  :Дождаться ответа,\nесли адресат доступен;
+  stop
+else (нет)
+  :Попробовать найти водителя на месте\nили оставить записку;
+  :Ждать появления водителя\nили обратного звонка;
+  stop
+endif
+@enduml

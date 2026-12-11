@@ -1,0 +1,69 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam shadowing false
+skinparam dpi 160
+skinparam linetype ortho
+skinparam ArrowColor #526481
+skinparam classBackgroundColor #F3F7FC
+skinparam classBorderColor #4B6383
+hide circle
+hide methods
+left to right direction
+
+entity User {
+  * id : PK
+}
+entity Vehicle {
+  * id : PK
+  --
+  * ownerId : FK
+  * licensePlate : UQ
+  stsNumber : UQ
+}
+entity "Chat (DIRECT)" as Chat {
+  * id : PK
+  --
+  * firstUserId : FK
+  * secondUserId : FK
+  UQ (firstUserId, secondUserId)
+}
+entity Message {
+  * id : PK
+  --
+  * chatId : FK
+  * senderId : FK
+  * sequence : UQ
+  * clientMessageId
+  * text
+  UQ (senderId, clientMessageId)
+}
+entity GasStation {
+  * id : PK
+  --
+  * location : geography
+  * status
+}
+entity GasStationFuelVote {
+  * gasStationId : PK, FK
+  * userId : PK, FK
+  * fuelType : PK
+  --
+  * status
+  * updatedAt
+}
+
+User ||--o{ Vehicle
+User ||--o{ Chat : первый участник
+User ||--o{ Chat : второй участник
+User ||--o{ Message : автор
+Chat ||--o{ Message
+User ||--o{ GasStationFuelVote
+GasStation ||--o{ GasStationFuelVote
+
+legend bottom left
+  PK — первичный ключ, FK — внешний ключ, UQ — уникальность.
+  Личный чат показан с обязательными участниками для типа DIRECT.
+endlegend
+@enduml
